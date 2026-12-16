@@ -34,7 +34,9 @@
         'data/mail_data.xml',
     ],
     # only loaded in demonstration mode
-    'demo': [],
+    'demo': [
+        'demo/employee_contract_reminder_demo.xml',
+    ],
 
     'images': ['static/description/banner.gif'],
     'application': True,
