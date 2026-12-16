@@ -23,7 +23,8 @@ class HrContract(models.Model):
         """
         contract_reminder_days = self.env['ir.config_parameter'].sudo().get_param('employee_contract_reminder.contract_reminder_days')
         if not contract_reminder_days:
-            return []
+            # return an empty recordset: callers chain .filtered(), and [] raises
+            return self.browse()
         contract_ids = self.search([
             ('state', '=', 'open'),
             ('date_end', '!=', False),
