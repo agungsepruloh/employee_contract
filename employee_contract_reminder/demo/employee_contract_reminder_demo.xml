@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Reminder window used to exercise the cron and config setting -->
+        <record id="demo_contract_reminder_days_param" model="ir.config_parameter">
+            <field name="key">employee_contract_reminder.contract_reminder_days</field>
+            <field name="value">30</field>
+        </record>
+
+        <record id="demo_employee_reminder_due" model="hr.employee">
+            <field name="name">Demo Employee Renewal Due</field>
+            <field name="work_email">demo.renewal.due@example.com</field>
+            <field name="department_id" ref="hr.dep_rd"/>
+            <field name="job_id" ref="hr.job_developer"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="demo_employee_reminder_boundary" model="hr.employee">
+            <field name="name">Demo Employee Exact Boundary</field>
+            <field name="work_email">demo.renewal.boundary@example.com</field>
+            <field name="department_id" ref="hr.dep_sales"/>
+            <field name="job_id" ref="hr.job_marketing"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="demo_employee_long_term" model="hr.employee">
+            <field name="name">Demo Employee Long Term</field>
+            <field name="work_email">demo.long.term@example.com</field>
+            <field name="department_id" ref="hr.dep_rd"/>
+            <field name="job_id" ref="hr.job_developer"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="demo_employee_permanent" model="hr.employee">
+            <field name="name">Demo Employee Permanent</field>
+            <field name="work_email">demo.permanent@example.com</field>
+            <field name="department_id" ref="hr.dep_management"/>
+            <field name="job_id" ref="hr.job_cto"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="demo_employee_no_email" model="hr.employee">
+            <field name="name">Demo Employee Without Email</field>
+            <field name="department_id" ref="hr.dep_administration"/>
+            <field name="job_id" ref="hr.job_hrm"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <record id="demo_employee_draft" model="hr.employee">
+            <field name="name">Demo Employee Onboarding</field>
+            <field name="work_email">demo.onboarding@example.com</field>
+            <field name="department_id" ref="hr.dep_rd"/>
+            <field name="job_id" ref="hr.job_trainee"/>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Normal case: open contract ending inside the 30-day window -->
+        <record id="demo_contract_open_due" model="hr.contract">
+            <field name="name">Demo Contract Renewal Due</field>
+            <field name="employee_id" ref="demo_employee_reminder_due"/>
+            <field name="contract_type_id" ref="hr.contract_type_temporary"/>
+            <field name="state">open</field>
+            <field name="date_start" eval="(datetime.now().date() - timedelta(days=300)).isoformat()"/>
+            <field name="date_end" eval="(datetime.now().date() + timedelta(days=15)).isoformat()"/>
+            <field name="wage">4500.0</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Boundary case: end date falls exactly on the reminder window limit -->
+        <record id="demo_contract_open_boundary" model="hr.contract">
+            <field name="name">Demo Contract Window Boundary</field>
+            <field name="employee_id" ref="demo_employee_reminder_boundary"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+            <field name="state">open</field>
+            <field name="date_start" eval="(datetime.now().date() - timedelta(days=200)).isoformat()"/>
+            <field name="date_end" eval="(datetime.now().date() + timedelta(days=30)).isoformat()"/>
+            <field name="wage">5200.0</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- End date outside the window: excluded from reminders -->
+        <record id="demo_contract_open_far_future" model="hr.contract">
+            <field name="name">Demo Contract Far Future</field>
+            <field name="employee_id" ref="demo_employee_long_term"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+            <field name="state">open</field>
+            <field name="date_start" eval="(datetime.now().date() - timedelta(days=60)).isoformat()"/>
+            <field name="date_end" eval="(datetime.now().date() + timedelta(days=90)).isoformat()"/>
+            <field name="wage">6100.0</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Open-ended contract: no date_end, excluded from reminders -->
+        <record id="demo_contract_open_no_end" model="hr.contract">
+            <field name="name">Demo Contract Permanent No End</field>
+            <field name="employee_id" ref="demo_employee_permanent"/>
+            <field name="contract_type_id" ref="hr.contract_type_permanent"/>
+            <field name="state">open</field>
+            <field name="date_start" eval="(datetime.now().date() - timedelta(days=400)).isoformat()"/>
+            <field name="wage">6100.0</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Draft contract ending soon: excluded because state is not open -->
+        <record id="demo_contract_draft" model="hr.contract">
+            <field name="name">Demo Contract Draft Onboarding</field>
+            <field name="employee_id" ref="demo_employee_draft"/>
+            <field name="contract_type_id" ref="hr.contract_type_temporary"/>
+            <field name="state">draft</field>
+            <field name="date_start" eval="datetime.now().date().isoformat()"/>
+            <field name="date_end" eval="(datetime.now().date() + timedelta(days=10)).isoformat()"/>
+            <field name="wage">3800.0</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Expiring contract for employee without work email: skipped by the cron filter -->
+        <record id="demo_contract_open_no_email" model="hr.contract">
+            <field name="name">Demo Contract No Work Email</field>
+            <field name="employee_id" ref="demo_employee_no_email"/>
+            <field name="contract_type_id" ref="hr.contract_type_interim"/>
+            <field name="state">open</field>
+            <field name="date_start" eval="(datetime.now().date() - timedelta(days=120)).isoformat()"/>
+            <field name="date_end" eval="(datetime.now().date() + timedelta(days=5)).isoformat()"/>
+            <field name="wage">4100.0</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+    </data>
+</odoo>
