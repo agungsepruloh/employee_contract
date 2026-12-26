@@ -13,7 +13,7 @@
     'website': "https://agungsepruloh.github.io",
     'maintainers': ['agungsepruloh'],
     'license': 'OPL-1',
-    'category': 'Human Resources',
+    'category': 'Generic Modules',
     'version': '19.0.1.0.0',
     'depends': ['base', 'hr'],
     'data': [
@@ -25,6 +25,6 @@
     'images': ['static/description/banner.gif'],
     'application': True,
     'installable': True,
-    'price': 12.00,
+    'price': 12.0,
     'currency': 'USD',
 }
