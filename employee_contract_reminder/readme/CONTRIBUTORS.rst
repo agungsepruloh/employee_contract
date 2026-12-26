@@ -1,1 +1,1 @@
-`Agung Sepruloh <https://github.com/agungsepruloh>`_
+Agung Sepruloh <agungsepruloh1996@gmail.com>
