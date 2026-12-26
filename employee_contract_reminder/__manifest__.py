@@ -21,7 +21,7 @@
         'data/ir_cron_data.xml',
         'data/mail_data.xml',
     ],
-    'demo': [],
+    'demo': ['demo/employee_contract_reminder_demo.xml'],
     'images': ['static/description/banner.gif'],
     'application': True,
     'installable': True,
